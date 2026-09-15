@@ -79,7 +79,7 @@ Every sample uses the same network and controller parameters:
 - the original `PLL1` gains are retained: $K_p=1.0$ and $K_i=0.2$; and
 - `Line_20`, between buses 8 and 7, has its reactance increased from 0.17615 pu to 0.792675 pu, or 4.5 times the original value.
 
-This fixed weak-grid configuration creates a useful mixture of stable and unstable samples.
+This fixed weak-grid configuration can create a useful mixture of stable and unstable samples.
 
 ### 3.3 Dynamic control hierarchy
 
@@ -104,7 +104,7 @@ plant reference --> REPCA1 --> REECA1 --> REGCP1 --> bus 8
                            bus voltage --> PLL1
 ```
 
-The project control diagram is available:
+The project control diagram is available (the PLL is not shown) [1]:
 
 ![gfl_control.png](gfl_control.png).
 
@@ -279,21 +279,32 @@ $$
 
 rather than directly classifying the stability label. Regression preserves distance from the stability boundary and allows the UC to impose a tunable negative margin.
 
-For this introductory experiment, every accepted sample is used for training; there is no validation or test split. The three binary commitments remain unchanged, while every continuous MW input is divided by `SYSTEM_BASE_MVA = 100`. This is only numerical scaling and is not a physical upper bound. For example, normalized total load spans approximately 1.79–3.13.
+For this introductory experiment, every accepted sample is used for training; there is no validation or test split. The three binary commitments remain unchanged, while every continuous MW input is divided by `SYSTEM_BASE_MVA = 100`.
 
-The explicit PyTorch architecture is
+The explicit PyTorch architecture uses one width-24 residual block:
 
 ```python
-regressor = torch.nn.Sequential(
-    torch.nn.Linear(8, 48),
-    torch.nn.ReLU(),
-    torch.nn.Linear(48, 24),
-    torch.nn.ReLU(),
-    torch.nn.Linear(24, 1),
-)
+class ResidualRegressor(torch.nn.Module):
+    def __init__(self, input_size, hidden_size=24):
+        super().__init__()
+        self.input_layer = torch.nn.Linear(input_size, hidden_size)
+        self.residual_1 = torch.nn.Linear(hidden_size, hidden_size)
+        self.residual_2 = torch.nn.Linear(hidden_size, hidden_size)
+        self.relu = torch.nn.ReLU()
+        self.output_layer = torch.nn.Linear(hidden_size, 1)
+
+    def forward(self, features):
+        hidden = self.relu(self.input_layer(features))
+        residual = self.relu(self.residual_1(hidden))
+        residual = self.residual_2(residual)
+        hidden = self.relu(hidden + residual)
+        return self.output_layer(hidden)
+
+
+regressor = ResidualRegressor(input_size=8)
 ```
 
-The final layer is linear because `critical_real` can be positive or negative. Training uses full-batch mean-squared error, Adam with learning rate $3\times10^{-3}$, weight decay $10^{-4}$ and 1500 epochs.
+The identity skip retains the projected hidden state while the residual branch learns a correction. The network has 72 ReLU units, so its exact encoding requires at most 72 ReLU binaries before bound-based reduction. The final layer is linear because `critical_real` can be positive or negative. Training uses full-batch mean-squared error, Adam with learning rate $10^{-3}$, weight decay $10^{-4}$ and 3000 epochs.
 
 The notebook reports in-sample MAE, RMSE, $R^2$ and false-stable count. These metrics measure fit to the training samples only and do not establish generalization or a safety guarantee.
 
@@ -337,7 +348,7 @@ The balance is lossless, whereas ANDES later recomputes Slack output with AC los
 
 ## 8. Embed the regressor with NCET
 
-NCET converts every PyTorch `Linear` and `ReLU` operation into an exact mixed-integer linear representation of the trained network.
+NCET captures the branched PyTorch graph and converts every `Linear`, `ReLU` and residual `Add` operation into an exact mixed-integer linear representation. The addition is a linear equality; binaries are required only for ReLU activations whose sign remains uncertain under the supplied bounds.
 
 ### 8.1 Input bounds
 
@@ -368,7 +379,7 @@ nn_encoding = form_milp(
     relu_binary_mode="reduced",
 )
 
-# This Sequential model has exactly one NCET input tensor.
+# This residual model still has exactly one NCET input tensor.
 nn_input_variables = list(nn_encoding.inputs.values())
 if len(nn_input_variables) != 1:
     raise ValueError("This tutorial expects one neural-network input.")
@@ -388,7 +399,7 @@ $$
 \hat\alpha\le-\epsilon_{\mathrm{UC}}
 $$
 
-with the current tutorial choice $\epsilon_{\mathrm{UC}}=0.01\ \mathrm{s}^{-1}$:
+with the current tutorial choice $\epsilon_{\mathrm{UC}}=0.05\ \mathrm{s}^{-1}$:
 
 ```python
 stability_constraints = (
@@ -396,19 +407,19 @@ stability_constraints = (
     + list(nn_encoding.constraints)
     + [
         nn_input == uc_feature_expression,
-        predicted_critical_real <= -0.01,
+        predicted_critical_real <= -0.05,
     ]
 )
 ```
 
-NCET exactly represents the trained network, but the network itself remains an approximation of ANDES. The 0.01 margin is an example-specific buffer selected from tutorial spot checks; it is not a calibrated probabilistic guarantee.
+NCET exactly represents the trained network, but the network itself remains an approximation of ANDES. The 0.05 margin is a rounded, example-specific buffer selected from an ANDES spot check of the optimized point; it is not a calibrated probabilistic guarantee.
 
 ## 9. Evaluation
 
 Solve and compare two models under the same demand, available solar, costs and operating limits:
 
 1. **Baseline UC:** the one-period UC without the neural-network constraints.
-2. **Stability-constrained UC:** the same UC plus the NCET encoding and $\hat\alpha\le-0.01$.
+2. **Stability-constrained UC:** the same UC plus the NCET encoding and $\hat\alpha\le-0.05$.
 
 For each optimized point, the following steps are taken:
 
@@ -419,7 +430,7 @@ For each optimized point, the following steps are taken:
 5. calculate the critical eigenvalue; and
 6. compare cost, commitment, dispatch, curtailment, NN prediction and ANDES result.
 
-The ANDES eigenvalue calculation, not the NN output, is the final physical verification. A predicted value satisfying $-0.01$ may still differ numerically from the ANDES value because of regression error.
+The ANDES eigenvalue calculation, not the NN output, is the final physical verification. A prediction satisfying the $-0.05$ threshold may still differ numerically from the ANDES value because of regression error.
 
 ## 10. Google Colab
 

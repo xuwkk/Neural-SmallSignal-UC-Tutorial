@@ -3,7 +3,7 @@
 This tutorial presents an end-to-end workflow for learning and embedding a
 small-signal stability constraint in a one-period unit commitment problem.
 Using a compact IEEE 14-bus example, it generates eigenvalue-labelled operating
-points with ANDES, trains a feedforward ReLU regressor in PyTorch, converts the
+points with ANDES, trains a small residual ReLU regressor in PyTorch, converts the
 trained model into exact MILP constraints with NCET, and compares baseline and
 stability-constrained decisions in CVXPY. The implementation is intentionally
 small and readable so that each modelling step can be followed alongside the
@@ -14,7 +14,7 @@ code.
 | Package | Purpose |
 | --- | --- |
 | [ANDES](https://docs.andes.app/) | Run AC power flow, dynamic initialization, and small-signal eigenvalue analysis. |
-| [PyTorch](https://pytorch.org/) | Train the ReLU neural network to predict the critical eigenvalue real part. |
+| [PyTorch](https://pytorch.org/) | Train the residual ReLU network to predict the critical eigenvalue real part. |
 | [CVXPY](https://www.cvxpy.org/) | Formulate and solve the baseline and stability-constrained unit commitment problems. |
 | [NCET](https://github.com/xuwkk/ncet) | Encode the trained PyTorch network as mixed-integer linear constraints in CVXPY. |
 
