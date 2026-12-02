@@ -25,6 +25,8 @@ This is an instructional model rather than a production UC. It uses one time per
 
 ## 2. Current project structure
 
+Paths in this guide are relative to `tutorials/01_ieee14_small_signal_uc/`.
+
 | File | Purpose |
 | --- | --- |
 | `small_signal_concept_with_andes.ipynb` | Inspect the ANDES workbook and model tables, run AC power flow, and evaluate one small-signal operating point. |
@@ -441,7 +443,7 @@ The ANDES eigenvalue calculation, not the NN output, is the final physical verif
 
 ## 10. Google Colab
 
-Both notebooks contain a setup cell explicitly marked **GOOGLE COLAB ONLY**. In Colab, it clones `https://github.com/xuwkk/Neural-SmallSignal-UC-Tutorial`, changes into the project directory and installs `requirements-colab.txt`. In a local Jupyter environment, the cell performs no action. The Colab badges in `README.md` and at the top of each notebook will work after the project is published at that repository URL.
+Both notebooks have a **GOOGLE COLAB ONLY** cell that clones the repository, installs `requirements-colab.txt` from the repository root and changes into this tutorial's directory so its Python modules can be imported. For notebook links and run order, see the [tutorial README](../README.md).
 
 Colab storage is temporary. Download the generated dataset and trained model from `outputs/` before ending the runtime if they need to be retained.
 

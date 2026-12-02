@@ -72,7 +72,7 @@ class SmallSignalResult:
 
     label: int  # 0 = stable; 1 = unstable or inside the stability margin
     critical_real: float  # regression target
-    critical_imag: float
+    critical_imag: float  # for oscillation analysis only   
     slack_power_mw: float  # diagnostic only
 
 
@@ -157,7 +157,7 @@ def build_system(point: OperatingPoint):
             system.TGOV1.set("VMIN", unit["governor"], 0.0)
 
     # The GFL remains online; only its actual injection changes 
-    # (available solar power - curtailed power). 
+    # gfl_power_mw = available solar power - curtailed power. 
     # The voltage is fixed.
     system.PV.set("pmin", const.GFL_PV_INDEX, 0.0)
     system.PV.set(
@@ -241,10 +241,12 @@ def sample_operating_points(
     samples_per_commitment: int = 2,
     random_seed: int = 7,
 ):
-    """Yield random points for the seven nonzero SG commitments.
+    """Yield random points for the seven (2^3-1) nonzero SG commitments.
 
     The all-off commitment is excluded. Total demand varies, while every bus
     retains its base-load share so total load is a sufficient NN feature.
+    
+    This is the modelling assumption made in the simplified tutorial.
     """
 
     rng = np.random.default_rng(random_seed)

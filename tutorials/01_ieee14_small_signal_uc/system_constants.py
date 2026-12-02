@@ -46,7 +46,7 @@ BASE_LOAD_POWER_MW = np.array(
 )
 LOAD_TOTAL_SCALE_MIN = 0.80
 LOAD_TOTAL_SCALE_MAX = 1.40
-TARGET_SOLAR_MIN_MW = 92.0
+TARGET_SOLAR_MIN_MW = 92.0 # for boundary-focused sampling
 TARGET_SOLAR_MAX_MW = 96.0
 
 # One-hour UC example. SG cost vectors follow SWITCHABLE_SGS (buses 2, 3, 6).
