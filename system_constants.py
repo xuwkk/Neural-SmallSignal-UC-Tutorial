@@ -48,3 +48,13 @@ LOAD_TOTAL_SCALE_MIN = 0.80
 LOAD_TOTAL_SCALE_MAX = 1.40
 TARGET_SOLAR_MIN_MW = 92.0
 TARGET_SOLAR_MAX_MW = 96.0
+
+# One-hour UC example. SG cost vectors follow SWITCHABLE_SGS (buses 2, 3, 6).
+UC_LOAD_SCALE = 1.00
+UC_SOLAR_AVAILABLE_MW = 95.0
+SLACK_ENERGY_COST = 30.0  # per MWh
+SG_ENERGY_COST = (60.0, 34.0, 31.0)  # per MWh
+SG_COMMITMENT_COST = (50.0, 30.0, 10.0)  # per online unit for the period
+SOLAR_CURTAILMENT_COST = 100.0  # per MWh curtailed
+# Buffer on predicted critical real part (1/s), chosen for this UC profile.
+UC_REGRESSION_MARGIN = 0.05

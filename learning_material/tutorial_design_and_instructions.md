@@ -41,14 +41,17 @@ The notebooks contain the explanations and the main experiment. Reusable impleme
 
 The project uses the built-in ANDES case `ieee14/ieee14_regcp1.xlsx` on a 100-MVA base.
 
-| Bus | Device | Treatment in the tutorial |
-| --- | --- | --- |
-| 1 | `GENROU` synchronous generator | Always-online Slack and angle reference. Its active and reactive outputs are solved by AC power flow. |
-| 2, 3, 6 | `GENROU` synchronous generators | Commitment and active-power dispatch are varied. |
-| 8 | `REPCA1` + `REECA1` + `REGCP1` + `PLL1` GFL resource | Always online; its actual solar injection is varied or curtailed. |
-| 2, 3, 4, 5, 6, 9–14 | Constant-PQ loads | Total active demand varies with fixed bus shares; reactive demand preserves each bus's base-case power factor. |
+In AC power flow, the bus type describes which quantities are specified. A `PQ` load can share a bus with a voltage-regulating generator. The load's active and reactive demand enter the power balance in either commitment state.
 
-When a synchronous generator at bus 2, 3 or 6 is online, its `PV` model specifies active power and voltage magnitude for power flow; the solver determines its reactive injection and bus angle. When the generator is offline, its `PV` and `GENROU` rows are disabled, and a load at the same physical bus remains connected as a PQ device.
+| Bus and operating condition | AC bus type | Specified for power flow | Solved by ANDES |
+| --- | --- | --- | --- |
+| 1: always-online reference generator | Slack (V Theta) | Voltage magnitude and reference angle | Generator active and reactive output, including the active power needed to cover network losses |
+| 4, 5, 9–14: load buses without a voltage-regulating generator | PQ | Active and reactive demand | Bus voltage magnitude and angle |
+| 2, 3, 6: local synchronous generator online | PV | Generator active dispatch and voltage setpoint, plus local active and reactive demand | Generator reactive output and bus angle |
+| 2, 3, 6: local synchronous generator offline | PQ | Local active and reactive demand, with zero generator injection | Bus voltage magnitude and angle |
+| 8: always-online grid-following solar plant | PV | Solar active injection after curtailment and voltage setpoint | Plant reactive output and bus angle |
+
+For bus 2,3,6, ANDES uses the resulting device equations directly, so the script needs no separate bus-type change. At bus 8, full curtailment sets the plant's active injection to zero while its `PV` row stays online and regulates voltage.
 
 ### 3.1 Switchable synchronous generators
 
@@ -62,7 +65,9 @@ SWITCHABLE_SGS = (
 )
 ```
 
-The `pv` numbers are ANDES model indices, not Python row positions, so they do not need to start at zero or one. The power limits, in bus order `(2, 3, 6)`, are
+For example, at bus 6, the turbine governor `TGOV1_4` and the exciter `ESST3A_4` both reference `GENROU_4` through their `syn` fields. The governor adjusts the mechanical power supplied to the machine, while the exciter adjusts its field voltage to regulate terminal voltage. The generator's `bus` field connects it to bus 6. See the [ANDES excitation model reference](https://docs.andes.app/en/stable/reference/models/Exciter.html#esst3a).
+
+The power limits, in bus order `(2, 3, 6)`, are
 
 $$
 P_g^{\min}=(10,10,30)\ \text{MW},\qquad
@@ -103,6 +108,8 @@ plant reference --> REPCA1 --> REECA1 --> REGCP1 --> bus 8
                                            |
                            bus voltage --> PLL1
 ```
+
+At bus 8, `PLL1` tracks the terminal voltage angle and supplies the phase reference that `REGCP1` uses for current injection. In parallel, `REPCA1` adjusts the reactive power command in response to voltage magnitude deviations, and `REECA1` converts the active and reactive power commands into current commands. A change in injected current changes the voltage drop across the grid impedance and therefore the magnitude and angle of the bus 8 voltage. The voltage controller and PLL sense those changes, closing the feedback loop.
 
 The project control diagram is available (the PLL is not shown) [1]:
 
@@ -178,7 +185,7 @@ PQ.p0             <- bus active loads / 100 MVA
 PQ.q0             <- PQ.p0 times each bus's base Q/P ratio
 ```
 
-The minimal current API is:
+The minimal API is:
 
 ```python
 import small_signal_functions as ss
@@ -333,7 +340,7 @@ $$
 \end{aligned}
 $$
 
-The last constraint excludes the all-off commitment because it is absent from the training data. The current example uses base total demand 223.7 MW and 95 MW of available solar. Its illustrative costs are:
+The last constraint excludes the all-off commitment because it is absent from the training data. The one-hour UC inputs are defined in `system_constants.py`, including the load scale, available solar, costs and regression margin. With the default settings, total demand is 223.7 MW and 95 MW of solar is available. The illustrative costs are:
 
 | Cost | Value |
 | --- | ---: |
@@ -445,11 +452,11 @@ The current tutorial deliberately fixes several quantities. The most important e
 - create validation and test sets, or use cross-validation, before interpreting surrogate accuracy;
 - calibrate the UC stability margin using out-of-sample false-stable risk;
 - use adaptive sampling near the learned stability boundary;
-- vary bus-level load patterns if network location becomes relevant;
+- vary bus-level load patterns if network location becomes relevant; use realistic load and solar profile;
 - add DC or AC transmission constraints and valid branch ratings;
 - add reactive-power feasibility checks using reviewed generator limits;
 - extend UC to multiple periods with ramping, minimum up/down time, startup and shutdown costs; and
-- vary controller parameters only if they are intended to become explicit planning or control variables, then include them as NN features.
+- vary controller parameters only if they are intended to become explicit planning or control variables or the bus voltagea, then include them as NN features.
 
 ## References
 
