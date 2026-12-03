@@ -18,16 +18,22 @@ code.
 | [CVXPY](https://www.cvxpy.org/) | Formulate and solve the baseline and stability-constrained unit commitment problems. |
 | [NCET](https://github.com/xuwkk/ncet) | Encode the trained PyTorch network as mixed-integer linear constraints in CVXPY. |
 
-Run the notebooks in this order:
+For the unit commitment tutorial, run the two notebooks in order.
 
 1. [Inspect the ANDES case and evaluate one operating point](small_signal_concept_with_andes.ipynb). [Open in Colab](https://colab.research.google.com/github/xuwkk/Neural-SmallSignal-UC-Tutorial/blob/main/tutorials/01_ieee14_small_signal_uc/small_signal_concept_with_andes.ipynb)
 2. [Train the surrogate, solve the UC and verify both schedules](stability_constrained_optimization_with_ncet.ipynb). [Open in Colab](https://colab.research.google.com/github/xuwkk/Neural-SmallSignal-UC-Tutorial/blob/main/tutorials/01_ieee14_small_signal_uc/stability_constrained_optimization_with_ncet.ipynb)
+
+## Smart Grid and Data Science course lab
+
+This standalone lab uses the same IEEE 14-bus system. It is designed for ELEC70044 - Smart Grid and Data Science at Imperial College. 
+
+Students generate training data with ANDES, train a neural network to predict the real part of the critical eigenvalue, and test it on fresh operating points. They then vary solar output near the stability boundary to check when the network predicts stability for a point that ANDES flags as unstable. A final experiment changes the reactance of line 7–8 while holding all eight network inputs fixed. [Part V · Data-Driven Stability Assessment](part_v_stability_assessment.ipynb) · [Open in Colab](https://colab.research.google.com/github/xuwkk/Neural-SmallSignal-UC-Tutorial/blob/main/tutorials/01_ieee14_small_signal_uc/part_v_stability_assessment.ipynb)
 
 ## Running the notebooks
 
 Follow the [shared installation instructions](../../README.md#local-installation), then run the notebooks with this tutorial folder as the working directory.
 
-Each notebook contains a cell explicitly marked **GOOGLE COLAB ONLY**. In Colab, that cell clones this complete repository and installs `requirements-colab.txt`. In a local Jupyter environment, it performs no action.
+In Colab, run the setup cell near the top of each notebook to fetch the tutorial files and install its dependencies.
 
 The tutorial's [outputs](outputs/) include the example dataset and trained regressor. Download any new Colab outputs you want to keep before ending the session.
 

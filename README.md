@@ -4,9 +4,14 @@ These tutorials use ANDES to study power-system dynamics and NCET to embed learn
 
 ## Tutorials
 
+Some tutorials, including the IEEE 14-bus tutorial below, can run directly in Google Colab. Select **Open in Colab** in the tutorial README and run the setup cell to install the dependencies in Colab.
+
 | Tutorial | What you will do |
 | --- | --- |
 | [01 · IEEE 14-bus small-signal unit commitment](tutorials/01_ieee14_small_signal_uc/README.md) | Generate eigenvalue-labelled operating points, train a neural surrogate, solve a one-period UC, and verify the schedule in ANDES. |
+
+For ELEC70044 - Smart Grid and Data Science students, please directly go to
+- [Part V · Data-Driven Stability Assessment](part_v_stability_assessment.ipynb) · [Open in Colab](https://colab.research.google.com/github/xuwkk/Neural-SmallSignal-UC-Tutorial/blob/main/tutorials/01_ieee14_small_signal_uc/part_v_stability_assessment.ipynb)
 
 ## Local installation
 
@@ -20,4 +25,4 @@ conda activate smallsignal_sco_native
 python -m ipykernel install --user --name smallsignal_sco_native --display-name "Python (smallsignal_sco_native)"
 ```
 
-Open a tutorial notebook in Jupyter or VS Code and select the `Python (smallsignal_sco_native)` kernel. Each tutorial README lists the run order and Colab links.
+Open a tutorial notebook in Jupyter or VS Code, select the `Python (smallsignal_sco_native)` kernel, and follow the run order in the tutorial README.
