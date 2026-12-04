@@ -11,7 +11,7 @@ Some tutorials, including the IEEE 14-bus tutorial below, can run directly in Go
 | [01 · IEEE 14-bus small-signal unit commitment](tutorials/01_ieee14_small_signal_uc/README.md) | Generate eigenvalue-labelled operating points, train a neural surrogate, solve a one-period UC, and verify the schedule in ANDES. |
 
 For ELEC70044 - Smart Grid and Data Science students, please directly go to
-- [Part V · Data-Driven Stability Assessment](part_v_stability_assessment.ipynb) · [Open in Colab](https://colab.research.google.com/github/xuwkk/Neural-SmallSignal-UC-Tutorial/blob/main/tutorials/01_ieee14_small_signal_uc/part_v_stability_assessment.ipynb)
+- [Part V · Data-Driven Stability Assessment](tutorials/01_ieee14_small_signal_uc/part_v_stability_assessment.ipynb) · [Open in Colab](https://colab.research.google.com/github/xuwkk/Neural-SmallSignal-UC-Tutorial/blob/main/tutorials/01_ieee14_small_signal_uc/part_v_stability_assessment.ipynb)
 
 ## Local installation
 
